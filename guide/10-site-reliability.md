@@ -208,3 +208,15 @@ Write a blameless postmortem for your last incident (even a small one). Share it
 ---
 
 **Key takeaway:** Reliability is not a virtue — it's a resource. Measure it, budget it, and spend it deliberately. The goal isn't to never fail. It's to fail within your budget while shipping as fast as possible.
+
+## References
+
+1. Beyer, B. et al. (2016). *Site Reliability Engineering*. O'Reilly / Google. [Free Online](https://sre.google/sre-book/table-of-contents/).
+2. Google. "Service Level Objectives." [SRE Book Ch. 4](https://landing.google.com/sre/book/chapters/service-level-objectives.html).
+3. Fong-Jones, L. & Vargo, S. "SLIs, SLOs, SLAs, oh my!" [Cloud Next Talk](https://www.youtube.com/watch?v=tEylFyxbDLE).
+4. Bryant Butow, T. "Site Reliability Engineering for Kubernetes." [Blog](https://tammybutow.medium.com/site-reliability-engineering-for-kubernetes-b52877c70fb7).
+5. Sanabria, M. "Introduction to Terraform - A Practical Approach." [YouTube](https://www.youtube.com/watch?v=H0EQR3LGRz0).
+
+---
+
+← [Prev: Kubernetes Fundamentals](09-kubernetes-fundamentals.md) | [Table of Contents](../README.md)

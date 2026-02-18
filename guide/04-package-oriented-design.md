@@ -188,3 +188,64 @@ Grep your codebase for database imports (`database/sql`, your ORM) outside of st
 ---
 
 **Key takeaway:** Good architecture isn't about choosing the right framework. It's about maintaining the three firewalls ruthlessly. Every import is a dependency. Every dependency is a coupling. Every coupling is a future constraint.
+
+## Cross-Language Examples
+
+### Python
+```python
+# Python: modules and packages serve the same role
+# project/
+# ├── api/              ← Flask/FastAPI routes
+# │   └── handlers.py
+# ├── app/              ← Use cases / orchestration  
+# │   └── order_workflow.py
+# ├── domain/           ← Pure business logic (no I/O)
+# │   ├── order.py
+# │   └── pricing.py
+# └── storage/          ← Database adapters
+#     └── order_repo.py
+
+# domain/pricing.py — ZERO imports from api, app, or storage
+def calculate_total(items: list[LineItem]) -> int:
+    return sum(item.unit_price * item.quantity for item in items)
+
+# storage/order_repo.py — implements interface, doesn't import app
+class OrderRepository:
+    def save(self, order: Order) -> None: ...
+    def find_by_id(self, order_id: str) -> Order | None: ...
+```
+
+### TypeScript
+```typescript
+// TypeScript: barrel exports enforce package boundaries
+// src/
+// ├── api/
+// │   └── index.ts        ← Only exports handlers
+// ├── app/
+// │   └── index.ts        ← Only exports use cases
+// ├── domain/
+// │   └── index.ts        ← Only exports types + business logic
+// └── storage/
+//     └── index.ts        ← Only exports repository implementations
+
+// domain/order.ts — no imports from api/ or storage/
+export interface Order {
+  id: string;
+  items: LineItem[];
+  total: number;
+}
+
+export function validateOrder(order: Order): ValidationResult {
+  // Pure logic, no I/O
+}
+```
+
+## References
+
+1. Kennedy, B. "Package-Oriented Design." [Ardanlabs Wiki](https://github.com/ardanlabs/service/wiki/package-oriented-design).
+2. Kennedy, B. "Modules." [Ardanlabs Wiki](https://github.com/ardanlabs/service/wiki/modules).
+3. Martin, R. (2017). *Clean Architecture*. Prentice Hall. — The Dependency Rule: source code dependencies must point inward.
+
+---
+
+← [Prev: Error Handling](03-error-handling.md) | [Table of Contents](../README.md) | [Next: Cognitive Load →](05-cognitive-load.md)

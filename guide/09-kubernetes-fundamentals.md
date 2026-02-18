@@ -198,3 +198,15 @@ Design liveness and readiness probes for a service that depends on a database an
 ---
 
 **Key takeaway:** Kubernetes does exactly what you tell it. The gap between what you *think* you told it and what you *actually* told it is where outages live. Understand the primitives deeply.
+
+## References
+
+1. Belagatti, P. "Kubernetes For Everyone." [Google Doc](https://docs.google.com/document/d/1p4ZYQYM2VrMCR8K3T68JOMzWHlV-C8Jogrl9Ces77OA/edit).
+2. srcco.de. "Liveness Probes are Dangerous." [Blog](https://srcco.de/posts/kubernetes-liveness-probes-are-dangerous.html). — Critical reading on probe misconfiguration.
+3. Linux Kernel Docs. "CFS Bandwidth Control." [Docs](https://www.kernel.org/doc/html/v5.6/scheduler/sched-bwc.html). — How CPU limits actually work at the kernel level.
+4. Corbett, S. "Using Prometheus to Avoid Disasters with Kubernetes CPU Limits." [AWS Blog](https://aws.amazon.com/blogs/containers/using-prometheus-to-avoid-disasters-with-kubernetes-cpu-limits/).
+5. [kubectl Cheat Sheet](https://kubernetes.io/docs/reference/kubectl/cheatsheet/). — Kubernetes.io.
+
+---
+
+← [Prev: Observability](08-observability.md) | [Table of Contents](../README.md) | [Next: Site Reliability →](10-site-reliability.md)

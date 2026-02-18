@@ -179,3 +179,76 @@ Look at a function with boolean or string parameters. Rename it so the parameter
 ---
 
 **Key takeaway:** A well-designed API is one where the caller can use it correctly by reading only the signature. If they need to read the implementation, the API has failed.
+
+## Cross-Language Examples
+
+### Python
+```python
+# Make invalid states unrepresentable with Union types
+from typing import Union
+
+@dataclass
+class SyncConfig:
+    pass
+
+@dataclass
+class AsyncConfig:
+    workers: int
+    callback: Callable
+
+Config = Union[SyncConfig, AsyncConfig]
+
+def run(config: Config) -> None:
+    match config:
+        case SyncConfig():
+            run_sync()
+        case AsyncConfig(workers=w, callback=cb):
+            run_async(w, cb)
+```
+
+### TypeScript
+```typescript
+// Discriminated unions prevent invalid states
+type Config =
+  | { mode: "sync" }
+  | { mode: "async"; workers: number; callback: () => void };
+
+function run(config: Config) {
+  switch (config.mode) {
+    case "sync":
+      runSync();
+      break;
+    case "async":
+      runAsync(config.workers, config.callback);
+      break;
+  }
+  // TypeScript ensures exhaustive handling
+}
+```
+
+### Rust
+```rust
+// Rust enums are the gold standard for making invalid states impossible
+enum Config {
+    Sync,
+    Async { workers: usize, callback: Box<dyn Fn()> },
+}
+
+fn run(config: Config) {
+    match config {
+        Config::Sync => run_sync(),
+        Config::Async { workers, callback } => run_async(workers, callback),
+    }
+    // Compiler error if you forget a variant
+}
+```
+
+## References
+
+1. Hickey, R. (2011). "Simple Made Easy." [Strange Loop Talk](https://www.infoq.com/presentations/Simple-Made-Easy/). — The foundational talk on easy vs. simple.
+2. Bloch, J. (2006). "How to Design a Good API and Why it Matters." [Google Talk](https://www.youtube.com/watch?v=aAb7hSCtvGw).
+3. Brandolini, A. "Make illegal states unrepresentable." — Originally from Yaron Minsky's OCaml work.
+
+---
+
+← [Prev: Cognitive Load](05-cognitive-load.md) | [Table of Contents](../README.md) | [Next: Concurrency Patterns →](07-concurrency-patterns.md)

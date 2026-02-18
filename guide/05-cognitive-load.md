@@ -195,3 +195,74 @@ Show a file from your project to someone who hasn't seen it. Time how long it ta
 ---
 
 **Key takeaway:** You can't increase working memory capacity. You can only decrease what your code demands of it. Every design decision should ask: "Does this reduce or increase the number of things someone needs to hold in their head?"
+
+## Cross-Language Examples
+
+### Python
+```python
+# Bad: too many parameters
+def create_user(name, email, phone, address, city, country, zip_code, 
+                role, department, manager_id, start_date):
+    ...
+
+# Good: group into data classes
+@dataclass
+class UserInfo:
+    name: str
+    email: str
+    phone: str
+
+@dataclass  
+class Address:
+    street: str
+    city: str
+    country: str
+    zip_code: str
+
+@dataclass
+class Employment:
+    role: str
+    department: str
+    manager_id: str
+    start_date: date
+
+def create_user(info: UserInfo, address: Address, employment: Employment):
+    ...  # 3 parameters instead of 11
+```
+
+### TypeScript
+```typescript
+// Reduce nesting with early returns
+// Bad
+function process(items: Item[]) {
+  for (const item of items) {
+    if (item.active) {
+      if (item.price > 0) {
+        if (item.stock > 0) {
+          sell(item);
+        }
+      }
+    }
+  }
+}
+
+// Good: flat and scannable
+function process(items: Item[]) {
+  for (const item of items) {
+    if (!item.active) continue;
+    if (item.price <= 0) continue;
+    if (item.stock <= 0) continue;
+    sell(item);
+  }
+}
+```
+
+## References
+
+1. Miller, G. (1956). "The Magical Number Seven, Plus or Minus Two." *Psychological Review*, 63(2), 81–97. [Wikipedia](https://en.wikipedia.org/wiki/The_Magical_Number_Seven,_Plus_or_Minus_Two).
+2. Cowan, N. (2001). "The magical number 4 in short-term memory." *Behavioral and Brain Sciences*, 24(1), 87–114. — Updated research suggests the limit is closer to 4±1.
+3. Kennedy, B. "Project Structure." [Ardanlabs Wiki](https://github.com/ardanlabs/service/wiki/project-structure).
+
+---
+
+← [Prev: Package-Oriented Design](04-package-oriented-design.md) | [Table of Contents](../README.md) | [Next: API Design →](06-api-design.md)

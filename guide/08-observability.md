@@ -181,3 +181,59 @@ List every alert your team has. For each one: When did it last fire? What action
 ---
 
 **Key takeaway:** You don't add observability after you build the system. You build the system around observability. If you can't see it, you can't fix it. If you can't fix it fast, your users will find someone who can.
+
+## Cross-Language Examples
+
+### Python
+```python
+import structlog
+
+# Structured logging with structlog
+logger = structlog.get_logger()
+
+def process_order(order_id: str, user_id: str):
+    log = logger.bind(order_id=order_id, user_id=user_id)
+    
+    try:
+        result = do_processing(order_id)
+        log.info("order_processed", duration_ms=elapsed)
+        return result
+    except Exception as e:
+        log.error("order_processing_failed", error=str(e))
+        raise
+```
+
+### TypeScript
+```typescript
+// OpenTelemetry tracing (language-agnostic standard)
+import { trace } from "@opentelemetry/api";
+
+const tracer = trace.getTracer("order-service");
+
+async function processOrder(orderId: string) {
+  return tracer.startActiveSpan("processOrder", async (span) => {
+    span.setAttribute("order.id", orderId);
+    try {
+      const result = await doProcessing(orderId);
+      span.setStatus({ code: SpanStatusCode.OK });
+      return result;
+    } catch (error) {
+      span.setStatus({ code: SpanStatusCode.ERROR, message: String(error) });
+      throw error;
+    } finally {
+      span.end();
+    }
+  });
+}
+```
+
+## References
+
+1. Dogan, J. "Health, Availability, Debuggability." [Medium](https://medium.com/observability/health-availability-debuggability-5b0ab300b35c).
+2. Sridharan, C. (2018). *Distributed Systems Observability*. O'Reilly. [Free eBook](https://www.oreilly.com/library/view/distributed-systems-observability/9781492033431/).
+3. [OpenTelemetry Documentation](https://opentelemetry.io/docs/). — The emerging standard for observability instrumentation.
+4. Corbett, S. & Reed, W. "73,000 Pods a Day, Lessons From Misadventures In Multi-Tenant." [KubeCon Talk](https://www.youtube.com/watch?v=NqtfDy_KAqg).
+
+---
+
+← [Prev: Concurrency Patterns](07-concurrency-patterns.md) | [Table of Contents](../README.md) | [Next: Kubernetes Fundamentals →](09-kubernetes-fundamentals.md)

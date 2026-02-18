@@ -203,3 +203,84 @@ Design an error type system for an HTTP API. You need to distinguish: validation
 ---
 
 **Key takeaway:** Treat every `if err != nil` block as the most important code in your function. Because statistically, it is.
+
+## Cross-Language Examples
+
+### Python
+```python
+# Python: explicit error handling with custom exceptions
+class NotFoundError(Exception):
+    pass
+
+class ValidationError(Exception):
+    pass
+
+def get_user(user_id: str) -> User:
+    """Raise NotFoundError if user doesn't exist."""
+    user = db.find_user(user_id)
+    if user is None:
+        raise NotFoundError(f"user {user_id} not found")
+    return user
+
+# Context managers for resource cleanup
+def process_file(path: str) -> list:
+    try:
+        with open(path) as f:  # Guaranteed cleanup
+            return parse(f.read())
+    except FileNotFoundError:
+        raise ValidationError(f"input file not found: {path}")
+    except json.JSONDecodeError as e:
+        raise ValidationError(f"invalid JSON in {path}: {e}")
+```
+
+### TypeScript
+```typescript
+// TypeScript: Result type pattern (no silent failures)
+type Result<T, E = Error> =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+function parseConfig(raw: string): Result<Config> {
+  try {
+    const data = JSON.parse(raw);
+    if (!data.version) {
+      return { ok: false, error: new Error("missing version field") };
+    }
+    return { ok: true, value: data as Config };
+  } catch (e) {
+    return { ok: false, error: new Error(`invalid JSON: ${e}`) };
+  }
+}
+
+// Caller MUST handle both cases — can't accidentally ignore errors
+const result = parseConfig(input);
+if (!result.ok) {
+  console.error(result.error);
+  return;
+}
+// result.value is now safely typed as Config
+```
+
+### Rust
+```rust
+// Rust: the compiler FORCES you to handle errors
+fn get_user(id: &str) -> Result<User, AppError> {
+    let user = db::find_user(id)
+        .map_err(|e| AppError::Database(format!("finding user {id}: {e}")))?;
+    
+    user.ok_or(AppError::NotFound(format!("user {id}")))
+}
+
+// The ? operator propagates errors with context
+// You literally cannot ignore a Result without the compiler warning you
+```
+
+## References
+
+1. Yuan, D. et al. (2014). "Simple Testing Can Prevent Most Critical Failures." [OSDI '14](https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-yuan.pdf). — The source of the 92% statistic.
+2. Snoeren, A. (2014). [Analysis of the Yuan et al. study](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan). USENIX.
+3. Edwards, A. "How to correctly use Basic Authentication in Go." [Blog](https://www.alexedwards.net/blog/basic-authentication-in-go). — Error handling in auth context.
+
+---
+
+← [Prev: Data-Oriented Design](02-data-oriented-design.md) | [Table of Contents](../README.md) | [Next: Package-Oriented Design →](04-package-oriented-design.md)

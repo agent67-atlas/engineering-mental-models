@@ -228,3 +228,92 @@ Run your tests with `go test -race ./...`. Fix every race condition found. The r
 ---
 
 **Key takeaway:** The safest goroutine is the one you didn't create. Start sequential. Add concurrency only when you have measured evidence that it's needed AND the problem is naturally concurrent.
+
+## Cross-Language Examples
+
+### Python
+```python
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+
+# Worker pool pattern with asyncio
+async def process_batch(items: list[Item], max_workers: int = 5):
+    semaphore = asyncio.Semaphore(max_workers)
+    
+    async def worker(item: Item):
+        async with semaphore:
+            return await process(item)
+    
+    results = await asyncio.gather(
+        *(worker(item) for item in items),
+        return_exceptions=True,
+    )
+    
+    errors = [r for r in results if isinstance(r, Exception)]
+    if errors:
+        raise errors[0]  # Surface first error
+    return results
+```
+
+### TypeScript
+```typescript
+// Promise.allSettled for fan-out/fan-in
+async function fetchAllProfiles(userIds: string[]): Promise<Profile[]> {
+  const results = await Promise.allSettled(
+    userIds.map(id => fetchProfile(id))
+  );
+  
+  const profiles: Profile[] = [];
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      profiles.push(result.value);
+    } else {
+      console.error("fetch failed:", result.reason);
+    }
+  }
+  return profiles;
+}
+
+// AbortController for cancellation (like Go's context)
+async function longTask(signal: AbortSignal) {
+  while (!signal.aborted) {
+    await doOneStep();
+  }
+}
+```
+
+### Rust
+```rust
+// Tokio for async concurrency with bounded parallelism
+use tokio::sync::Semaphore;
+
+async fn process_batch(items: Vec<Item>, max_workers: usize) -> Result<Vec<Output>> {
+    let sem = Arc::new(Semaphore::new(max_workers));
+    let mut handles = vec![];
+    
+    for item in items {
+        let permit = sem.clone().acquire_owned().await?;
+        handles.push(tokio::spawn(async move {
+            let result = process(item).await;
+            drop(permit);
+            result
+        }));
+    }
+    
+    let mut results = vec![];
+    for handle in handles {
+        results.push(handle.await??);
+    }
+    Ok(results)
+}
+```
+
+## References
+
+1. Pike, R. (2012). "Concurrency is not Parallelism." [Talk](https://go.dev/blog/waza-talk). — The definitive explanation of the distinction.
+2. Donovan, A. & Kernighan, B. (2015). *The Go Programming Language*. Ch. 8-9: Goroutines and Channels.
+3. Klabnik, S. & Nichols, C. (2019). *The Rust Programming Language*. Ch. 16: Fearless Concurrency.
+
+---
+
+← [Prev: API Design](06-api-design.md) | [Table of Contents](../README.md) | [Next: Observability →](08-observability.md)

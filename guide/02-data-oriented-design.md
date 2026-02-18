@@ -199,3 +199,90 @@ Search your codebase for functions that take more than two `string` or `int` par
 ---
 
 **Key takeaway:** Start every design with the data. Let the data tell you what the architecture should be. If your types are right, the functions almost write themselves.
+
+## Cross-Language Examples
+
+### Python
+```python
+# Data classes make data-oriented design natural
+from dataclasses import dataclass
+from typing import List
+
+@dataclass
+class RawEvent:
+    source: str
+    payload: bytes
+    received: datetime
+
+@dataclass
+class ParsedEvent:
+    source: str
+    event_type: str
+    data: dict
+    received: datetime
+    parsed: datetime
+
+# Pipeline: Raw → Parsed → Enriched
+# Each stage is a clear data transformation
+def parse_event(raw: RawEvent) -> ParsedEvent:
+    data = json.loads(raw.payload)
+    return ParsedEvent(
+        source=raw.source,
+        event_type=data.get("type", "unknown"),
+        data=data,
+        received=raw.received,
+        parsed=datetime.now(),
+    )
+```
+
+### TypeScript
+```typescript
+// TypeScript interfaces define data shapes precisely
+interface OrderRequest {
+  customerId: string;
+  items: LineItem[];
+  couponCode?: string;
+}
+
+interface OrderResult {
+  orderId: string;
+  total: number;
+  discount: number;
+  tax: number;
+  finalTotal: number;
+}
+
+// Transformation is explicit: OrderRequest → OrderResult
+function processOrder(req: OrderRequest): OrderResult { ... }
+```
+
+### Rust
+```rust
+// Rust enums + structs model data transformations beautifully
+struct RawEvent {
+    source: String,
+    payload: Vec<u8>,
+    received: Instant,
+}
+
+struct ParsedEvent {
+    source: String,
+    event_type: String,
+    data: HashMap<String, Value>,
+    received: Instant,
+    parsed: Instant,
+}
+
+// The type system enforces the pipeline: you can't skip a stage
+fn parse(raw: RawEvent) -> Result<ParsedEvent, ParseError> { ... }
+```
+
+## References
+
+1. Acton, M. (2014). "Data-Oriented Design and C++." [CppCon Talk](https://www.youtube.com/watch?v=rX0ItVEVjHc). — The foundational talk on thinking data-first.
+2. Kennedy, B. "Domain-Driven, Data-Oriented Design." [Ardanlabs Wiki](https://github.com/ardanlabs/service/wiki/Domain-Driven,-Data-Oriented-Design).
+3. Fabian, R. (2018). *Data-Oriented Design*. [Online Book](https://www.dataorienteddesign.com/dodbook/).
+
+---
+
+← [Prev: Correctness First](01-correctness-first.md) | [Table of Contents](../README.md) | [Next: Error Handling →](03-error-handling.md)

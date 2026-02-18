@@ -149,3 +149,49 @@ Find a "clever" piece of code in your project (we all have them). Refactor it fo
 ---
 
 **Key takeaway:** When you're unsure what to prioritize, always move UP the hierarchy, never down. Correct and ugly beats elegant and wrong every single time.
+
+## Cross-Language Examples
+
+### Python
+```python
+# Guard clauses work in every language
+def process_order(order: Order) -> OrderResult:
+    if not order.id:
+        raise ValueError("order ID is required")
+    if not order.items:
+        raise ValueError("order must have at least one item")
+    if order.total < 0:
+        raise ValueError("order total cannot be negative")
+    
+    return save_order(order)
+```
+
+### TypeScript
+```typescript
+// TypeScript's type system can enforce correctness at compile time
+function calculateDiscount(price: number, discountPct: number): number {
+  if (price <= 0) return 0;
+  if (discountPct < 0 || discountPct > 100) return price;
+  return price - price * (discountPct / 100);
+}
+```
+
+### Rust
+```rust
+// Rust's type system makes entire classes of correctness bugs impossible
+fn calculate_discount(price: f64, discount_pct: f64) -> f64 {
+    if price <= 0.0 { return 0.0; }
+    if !(0.0..=100.0).contains(&discount_pct) { return price; }
+    price - price * (discount_pct / 100.0)
+}
+```
+
+## References
+
+1. Ousterhout, J. (2018). *A Philosophy of Software Design*. Yaknyam Press. — Chapters on complexity and tactical vs. strategic programming.
+2. Martin, R. (2008). *Clean Code*. Prentice Hall. — Chapter 3: Functions, Chapter 7: Error Handling.
+3. Kennedy, B. "Design Guidelines." [Ardanlabs Service Wiki](https://github.com/ardanlabs/service/wiki/design-guidelines).
+
+---
+
+← [Table of Contents](../README.md) | [Next: Data-Oriented Design →](02-data-oriented-design.md)
